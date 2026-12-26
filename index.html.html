@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>臺東・屏東 6人小旅行 116.02.07-09</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #fbf8f1;
+      --card-bg: #fffdf8;
+      --ink: #3c3a36;
+      --muted: #78716c;
+      --accent-teal: #5f9ea0;
+      --accent-coral: #e07a5f;
+      --accent-amber: #f2cc8f;
+      --accent-sage: #81b29a;
+    }
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(#e7e0d2 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+    }
+    .sketch-card {
+      background: var(--card-bg);
+      border: 2px solid #4a453f;
+      border-radius: 1.25rem;
+      box-shadow: 4px 4px 0px #dfd6c7;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sketch-card-dashed {
+      background: #fffcf5;
+      border: 2px dashed #b7ab98;
+      border-radius: 1.25rem;
+    }
+    .sketch-btn {
+      border: 2px solid #4a453f;
+      border-radius: 9999px;
+      box-shadow: 2px 2px 0px #4a453f;
+      transition: all 0.12s ease;
+    }
+    .sketch-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px #4a453f;
+    }
+    .tab-active {
+      background-color: #4a453f !important;
+      color: #fffdf8 !important;
+      box-shadow: none !important;
+      transform: translate(1px, 1px);
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: #2f6f73;
+      background: #e6f2f2;
+      border: 1.5px solid #99c2c4;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .map-link:hover {
+      background: #d0e8e8;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1.5px solid #4a453f;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <!-- Header -->
+  <header class="max-w-4xl mx-auto px-4 pt-6 pb-3">
+    <div class="sketch-card p-5 bg-[#fff9eb] relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="badge bg-[#f2cc8f] text-[#3c3a36] mb-2">✈️ 116.02.07 – 02.09</span>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#3c3a36]">
+            臺東・屏東 6人小旅行手冊
+          </h1>
+          <p class="text-sm text-[#6f685f] mt-1">
+            台南西港出發 · 海線咖啡 · 招財貓土地公 · 恆春四重溪泡湯 · 東港華僑市場
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportData()" class="sketch-btn bg-white px-3 py-1.5 text-xs font-bold hover:bg-[#f5efe2]">
+            📤 匯出共編檔
+          </button>
+          <label class="sketch-btn bg-white px-3 py-1.5 text-xs font-bold cursor-pointer hover:bg-[#f5efe2]">
+            📥 匯入共編檔
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-2 overflow-x-auto hide-scrollbar py-4 sticky top-0 z-20" style="background: linear-gradient(to bottom, #fbf8f1 80%, transparent);">
+      <button data-tab="stay" onclick="switchTab('stay')" class="tab-btn sketch-btn bg-white px-4 py-2 text-sm font-bold whitespace-nowrap tab-active">
+        🏡 住宿資訊
+      </button>
+      <button data-tab="budget" onclick="switchTab('budget')" class="tab-btn sketch-btn bg-white px-4 py-2 text-sm font-bold whitespace-nowrap">
+        💰 總支出明細
+      </button>
+      <button data-tab="itinerary" onclick="switchTab('itinerary')" class="tab-btn sketch-btn bg-white px-4 py-2 text-sm font-bold whitespace-nowrap">
+        🗓️ 每日行程
+      </button>
+      <button data-tab="expense" onclick="switchTab('expense')" class="tab-btn sketch-btn bg-white px-4 py-2 text-sm font-bold whitespace-nowrap">
+        📒 共編記帳
+      </button>
+      <button data-tab="packing" onclick="switchTab('packing')" class="tab-btn sketch-btn bg-white px-4 py-2 text-sm font-bold whitespace-nowrap">
+        🧳 行李準備
+      </button>
+      <button data-tab="checkin" onclick="switchTab('checkin')" class="tab-btn sketch-btn bg-white px-4 py-2 text-sm font-bold whitespace-nowrap">
+        📸 打卡景點
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 space-y-6">
+    <!-- TAB 1: 住宿資訊 -->
+    <section id="tab-stay" class="tab-panel space-y-5">
+      <div class="sketch-card p-5 bg-[#eef6f2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold text-[#497560]">兩晚住宿總計（6人）</p>
+          <p class="text-3xl font-bold text-[#2f4f41] mt-1">NT$ 28,695</p>
+        </div>
+        <div class="sm:text-right">
+          <p class="text-xs font-bold text-[#497560]">平均每人住宿費</p>
+          <p class="text-2xl font-bold text-[#e07a5f] mt-1">NT$ 4,783 / 人</p>
+          <p class="text-xs text-[#6f685f]">(2,783 + 2,000)</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <!-- Day 1 Stay -->
+        <article class="sketch-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="badge bg-[#f2cc8f]">Day 1 · 116.02.07（臺東）</span>
+            <span class="text-xs font-bold text-[#e07a5f]">可入住 15:00</span>
+          </div>
+          <h2 class="text-xl font-bold">🏡 日日民宿</h2>
+          <div class="bg-[#fbf6ec] rounded-xl p-3 text-sm space-y-1 border border-[#e3d9c6]">
+            <p>💵 <strong>總費用：</strong>NT$ 16,695</p>
+            <p>👤 <strong>人均費用：</strong>NT$ 2,783 / 人</p>
+            <p>🚗 <strong>預計抵達：</strong>17:30（距富山保育區約 20 分鐘車程）</p>
+            <p>📝 <strong>安排：</strong>放行李、休息、晚餐可選買小吃或訂餐廳，有體力可去鐵花村走走</p>
+          </div>
+          <a href="https://maps.app.goo.gl/9TFkdJ7WCrF91eeK7?g_st=ic" target="_blank" class="map-link">
+            📍 Google Maps：日日民宿
+          </a>
+        </article>
+
+        <!-- Day 2 Stay -->
+        <article class="sketch-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="badge bg-[#81b29a] text-white">Day 2 · 116.02.08（恆春）</span>
+            <span class="text-xs font-bold text-[#497560]">11:00 前退房</span>
+          </div>
+          <h2 class="text-xl font-bold">🏠 Zero+ 旅宿</h2>
+          <div class="bg-[#f3f8f5] rounded-xl p-3 text-sm space-y-1 border border-[#cfe0d6]">
+            <p>💵 <strong>總費用：</strong>NT$ 12,000</p>
+            <p>👤 <strong>人均費用：</strong>NT$ 2,000 / 人</p>
+            <p>🚗 <strong>周邊距離：</strong>距恆春老街車程 3 分鐘（步行 10 分鐘）、距海生館車程 15 分鐘</p>
+            <p>♨️ <strong>晚間安排：</strong>17:30–18:00 出發四重溪逛溫泉季或泡湯屋</p>
+          </div>
+          <a href="https://maps.app.goo.gl/ZEJpDZA7HDDVgehHA?g_st=ic" target="_blank" class="map-link">
+            📍 Google Maps：Zero+ 旅宿
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: 總支出明細 -->
+    <section id="tab-budget" class="tab-panel hidden space-y-5">
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="sketch-card p-4 bg-[#fff9eb]">
+          <p class="text-xs font-bold text-[#6f685f]">已知固定支出（含門票）</p>
+          <p id="budget-fixed-total" class="text-2xl font-bold mt-1">NT$ 28,995</p>
+        </div>
+        <div class="sketch-card p-4 bg-[#eef6f2]">
+          <p class="text-xs font-bold text-[#6f685f]">記帳本已登錄支出</p>
+          <p id="budget-logged-total" class="text-2xl font-bold mt-1 text-[#2f6f73]">NT$ 0</p>
+        </div>
+        <div class="sketch-card p-4 bg-[#fdf1ed]">
+          <p class="text-xs font-bold text-[#6f685f]">目前預估總花費／每人</p>
+          <p id="budget-grand-total" class="text-2xl font-bold mt-1 text-[#e07a5f]">NT$ 28,995</p>
+          <p id="budget-per-person" class="text-xs font-bold text-[#6f685f] mt-0.5">人均 NT$ 4,833</p>
+        </div>
+      </div>
+
+      <!-- Fixed Expense Breakdown -->
+      <div class="sketch-card p-5 space-y-4">
+        <h2 class="text-lg font-bold">🧾 固定支出與未支付項目明細</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b-2 border-[#4a453f] text-[#6f685f]">
+                <th class="py-2 pr-3">項目</th>
+                <th class="py-2 pr-3">分類</th>
+                <th class="py-2 pr-3 text-right">金額 (NT$)</th>
+                <th class="py-2 pr-3 text-right">每人 (6人)</th>
+                <th class="py-2">狀態</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#e7e0d2]">
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">日日民宿（Day 1 臺東）</td>
+                <td class="py-2.5 pr-3"><span class="badge bg-[#f2cc8f]">住宿</span></td>
+                <td class="py-2.5 pr-3 text-right font-bold">16,695</td>
+                <td class="py-2.5 pr-3 text-right">2,783</td>
+                <td class="py-2.5"><span class="text-xs text-[#e07a5f] font-bold">待核對付款</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">Zero+ 旅宿（Day 2 恆春）</td>
+                <td class="py-2.5 pr-3"><span class="badge bg-[#81b29a] text-white">住宿</span></td>
+                <td class="py-2.5 pr-3 text-right font-bold">12,000</td>
+                <td class="py-2.5 pr-3 text-right">2,000</td>
+                <td class="py-2.5"><span class="text-xs text-[#e07a5f] font-bold">待核對付款</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium">臺東縣富山漁業資源保育區門票</td>
+                <td class="py-2.5 pr-3"><span class="badge bg-[#d0e8e8]">門票</span></td>
+                <td class="py-2.5 pr-3 text-right font-bold">300</td>
+                <td class="py-2.5 pr-3 text-right">50</td>
+                <td class="py-2.5"><span class="text-xs text-[#6f685f]">現場購票</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Hot Spring Calculator -->
+      <div class="sketch-card-dashed p-5 space-y-3">
+        <h3 class="font-bold text-base">♨️ 四重溪湯屋費用試算（選填，以 6 人＝3 間雙人湯屋計算）</h3>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <label class="flex items-center gap-2 bg-white border-2 border-[#4a453f] rounded-xl px-4 py-2.5 cursor-pointer flex-1">
+            <input type="radio" name="hotspring_calc" value="0" checked onchange="updateBudgetView()" />
+            <span class="text-sm"><strong>純逛溫泉季</strong>（NT$ 0）</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white border-2 border-[#4a453f] rounded-xl px-4 py-2.5 cursor-pointer flex-1">
+            <input type="radio" name="hotspring_calc" value="7500" onchange="updateBudgetView()" />
+            <span class="text-sm"><strong>汩汩和苑</strong>（2H 2,500×3 = NT$ 7,500）</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white border-2 border-[#4a453f] rounded-xl px-4 py-2.5 cursor-pointer flex-1">
+            <input type="radio" name="hotspring_calc" value="3000" onchange="updateBudgetView()" />
+            <span class="text-sm"><strong>川酈溫泉</strong>（1H 1,000×3 = NT$ 3,000）</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 每日行程 -->
+    <section id="tab-itinerary" class="tab-panel hidden space-y-5">
+      <!-- Day Switcher -->
+      <div class="flex gap-2 justify-center sm:justify-start">
+        <button onclick="switchDay(1)" id="day-btn-1" class="day-btn sketch-btn bg-[#f2cc8f] px-4 py-2 text-sm font-bold tab-active">
+          Day 1｜02/07（臺東）
+        </button>
+        <button onclick="switchDay(2)" id="day-btn-2" class="day-btn sketch-btn bg-white px-4 py-2 text-sm font-bold">
+          Day 2｜02/08（恆春）
+        </button>
+        <button onclick="switchDay(3)" id="day-btn-3" class="day-btn sketch-btn bg-white px-4 py-2 text-sm font-bold">
+          Day 3｜02/09（東港）
+        </button>
+      </div>
+
+      <!-- Day 1 Content -->
+      <div id="day-panel-1" class="day-panel space-y-4">
+        <div class="sketch-card p-4 bg-[#fff9eb]">
+          <p class="font-bold text-sm">🚗 05:00 台南西港出發 → 台東多良（車程 4.5 小時多）｜中間停靠：南北休息站（枋山區）</p>
+        </div>
+
+        <div class="space-y-3" id="day1-timeline">
+          <div class="sketch-card p-4 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge bg-[#f2cc8f]">約 10:00</span>
+              <span class="text-xs font-bold text-[#6f685f]">停留約 1.5–2 小時</span>
+            </div>
+            <h3 class="font-bold text-base">1. 早午餐：双亭院咖啡餐食甜點</h3>
+            <a href="https://maps.app.goo.gl/xfoWtuoR5E2fH2xW9?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/xfoWtuoR5E2fH2xW9?g_st=ic</a>
+          </div>
+
+          <div class="sketch-card p-4 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge bg-[#f2cc8f]">約 12:10</span>
+              <span class="text-xs font-bold text-[#6f685f]">車程 10 分鐘｜停留約 0.5–1 小時</span>
+            </div>
+            <h3 class="font-bold text-base">2. 多良車站</h3>
+            <a href="https://maps.app.goo.gl/jaRqbvg3H1z2x5CG6?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/jaRqbvg3H1z2x5CG6?g_st=ic</a>
+          </div>
+
+          <div class="sketch-card p-4 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge bg-[#f2cc8f]">約 13:00</span>
+              <span class="text-xs font-bold text-[#6f685f]">車程 5 分鐘</span>
+            </div>
+            <h3 class="font-bold text-base">3. 金崙點心：鹿燈下小米甜甜圈</h3>
+            <a href="https://maps.app.goo.gl/4kqVziUYxw44tVEU6?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/4kqVziUYxw44tVEU6?g_st=ic</a>
+            <div class="bg-[#fdf1ed] border border-dashed border-[#e07a5f] rounded-xl p-2.5 text-xs space-y-1 mt-2">
+              <p class="font-bold text-[#b85239]">⏰ 延誤備案（若 15:00 才到）</p>
+              <p>改吃 <strong>鳩谷蔥油餅</strong>：</p>
+              <a href="https://maps.app.goo.gl/9dqAQqKH3hNRrQhm7?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/9dqAQqKH3hNRrQhm7?g_st=ic</a>
+            </div>
+          </div>
+
+          <div class="sketch-card p-4 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge bg-[#f2cc8f]">約 13:40</span>
+              <span class="text-xs font-bold text-[#6f685f]">車程 20 分鐘｜停留約 0.5–1 小時</span>
+            </div>
+            <h3 class="font-bold text-base">4. 招財貓土地公廟</h3>
+            <a href="https://maps.app.goo.gl/xgrSyjbYZfdxxVDt8?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/xgrSyjbYZfdxxVDt8?g_st=ic</a>
+          </div>
+
+          <div class="sketch-card p-4 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge bg-[#f2cc8f]">約 15:30</span>
+              <span class="text-xs font-bold text-[#6f685f]">車程 40 分鐘｜營業至 17:00｜門票 50元/人</span>
+            </div>
+            <h3 class="font-bold text-base">5. 臺東縣富山漁業資源保育區</h3>
+            <a href="https://maps.app.goo.gl/VkyngcynHB7ZXxUp7?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/VkyngcynHB7ZXxUp7?g_st=ic</a>
+          </div>
+
+          <div class="sketch-card p-4 space-y-2 bg-[#eef6f2]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge bg-[#81b29a] text-white">預計 17:30</span>
+              <span class="text-xs font-bold text-[#497560]">車程 20 分鐘｜可入住 15:00</span>
+            </div>
+            <h3 class="font-bold text-base">🏡 住宿：日日民宿（共 16,695 元／人均 2,783 元）</h3>
+            <p class="text-xs text-[#497560]">放行李、休息</p>
+            <a href="https://maps.app.goo.gl/9TFkdJ7WCrF91eeK7?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/9TFkdJ7WCrF91eeK7?g_st=ic</a>
+          </div>
+
+          <div class="sketch-card-dashed p-4 space-y-3">
+            <h3 class="font-bold text-base">🍽️ Day 1 晚餐投票（方案一：買小吃 ／ 方案二：訂餐廳）</h3>
+            <div class="space-y-2 text-sm">
+              <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+                <input type="checkbox" class="vote-cb mt-1" data-vote="d1_snack" onchange="saveVotes()" />
+                <div><strong>方案一：買小吃</strong></div>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+                <input type="checkbox" class="vote-cb mt-1" data-vote="d1_laochao" onchange="saveVotes()" />
+                <div>
+                  <strong>老潮派 人文麵食館-臺東旗艦店</strong><br/>
+                  <a href="https://maps.app.goo.gl/sGCNFbyYaGqaxhQv9?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a>
+                </div>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+                <input type="checkbox" class="vote-cb mt-1" data-vote="d1_fukui" onchange="saveVotes()" />
+                <div>
+                  <strong>台東福井日式料理</strong>（用餐均 70 分鐘）<br/>
+                  <a href="https://maps.app.goo.gl/6F81QSHwqubRM9Rx5?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a>
+                </div>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+                <input type="checkbox" class="vote-cb mt-1" data-vote="d1_mishi" onchange="saveVotes()" />
+                <div>
+                  <strong>秘食-私廚</strong><br/>
+                  <a href="https://maps.app.goo.gl/5DVtXi2G835LzbDN6?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a>
+                </div>
+              </label>
+            </div>
+            <p class="text-xs text-[#6f685f]">✨ 吃飽如果還有體力，可以去 <strong>鐵花村</strong> 走走！</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 2 Content -->
+      <div id="day-panel-2" class="day-panel hidden space-y-4">
+        <div class="sketch-card p-4 bg-[#eef6f2]">
+          <p class="font-bold text-sm">🌅 08:30–09:00 出發 → 買完臺東伴手禮後約 10:30 往屏東恆春（車程約 2 小時）</p>
+        </div>
+
+        <div class="sketch-card p-4 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge bg-[#81b29a] text-white">08:30–09:00</span>
+          </div>
+          <h3 class="font-bold text-base">1. 壹加壹蛋餅 - 古早味粉漿蛋餅</h3>
+          <p class="text-xs text-[#e07a5f] font-bold">💡 建議先打電話訂，買去車上吃（可能等不到座位）</p>
+          <a href="https://maps.app.goo.gl/vrDoLWLWM6ZdnTqC6?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/vrDoLWLWM6ZdnTqC6?g_st=ic</a>
+        </div>
+
+        <div class="sketch-card p-4 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge bg-[#81b29a] text-white">約 09:30</span>
+            <span class="text-xs font-bold text-[#6f685f]">車程 5 分鐘｜停留約 0.5–1 小時</span>
+          </div>
+          <h3 class="font-bold text-base">2. 台東農會（買個人所需食物）</h3>
+          <a href="https://maps.app.goo.gl/gTFf9LfyB3UB4vDh6?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/gTFf9LfyB3UB4vDh6?g_st=ic</a>
+        </div>
+
+        <div class="sketch-card p-4 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge bg-[#81b29a] text-white">車程 5 分鐘</span>
+          </div>
+          <h3 class="font-bold text-base">3. 陳記麻糬（看大家有沒有想吃，一定要打電話先訂！）</h3>
+          <a href="https://maps.app.goo.gl/zQn6AtdSkWVxn8657?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/zQn6AtdSkWVxn8657?g_st=ic</a>
+        </div>
+
+        <div class="sketch-card-dashed p-4 space-y-3">
+          <h3 class="font-bold text-base">🥢 恆春午餐選擇（10:30 出發，車程約 2 小時）</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+              <input type="checkbox" class="vote-cb mt-1" data-vote="d2_bossa" onchange="saveVotes()" />
+              <div><strong>巴沙諾瓦餐廳</strong><br/><a href="https://maps.app.goo.gl/inbSRGBTLe7zgeCd7?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a></div>
+            </label>
+            <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+              <input type="checkbox" class="vote-cb mt-1" data-vote="d2_duck" onchange="saveVotes()" />
+              <div><strong>西門鴨香飯</strong><br/><a href="https://maps.app.goo.gl/kbJSaZ8cRAsXtwv99?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a></div>
+            </label>
+            <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+              <input type="checkbox" class="vote-cb mt-1" data-vote="d2_sifang" onchange="saveVotes()" />
+              <div><strong>四方食事麵食館</strong><br/><a href="https://maps.app.goo.gl/1PjtBwPM4XbNhL5u7?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sketch-card-dashed p-4 space-y-3">
+          <h3 class="font-bold text-base">🌤️ 下午行程選擇（預計停留至 16:30）</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+              <input type="checkbox" class="vote-cb mt-1" data-vote="d2_oldstreet" onchange="saveVotes()" />
+              <div><strong>恆春老街</strong>（離住宿車程 3 分鐘／步行 10 分鐘）<br/><a href="https://maps.app.goo.gl/FyMAK2rYD6jnrU6D7?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a></div>
+            </label>
+            <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+              <input type="checkbox" class="vote-cb mt-1" data-vote="d2_nmmba" onchange="saveVotes()" />
+              <div><strong>國立海洋生物博物館（海生館）</strong>（離住宿車程 15 分鐘）<br/><a href="https://maps.app.goo.gl/SC1bYy3KZ3fZm3t79?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sketch-card p-4 space-y-2 bg-[#eef6f2]">
+          <h3 class="font-bold text-base">🏠 住宿：Zero+ 旅宿（共 12,000 元／人均 2,000 元）</h3>
+          <p class="text-xs text-[#497560]">放行李、休息</p>
+          <a href="https://maps.app.goo.gl/ZEJpDZA7HDDVgehHA?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/ZEJpDZA7HDDVgehHA?g_st=ic</a>
+        </div>
+
+        <div class="sketch-card-dashed p-4 space-y-3">
+          <h3 class="font-bold text-base">♨️ 17:30–18:00 出發四重溪</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+              <input type="checkbox" class="vote-cb mt-1" data-vote="d2_hs_walk" onchange="saveVotes()" />
+              <div><strong>方案一：純逛溫泉季</strong>（約 1–2 小時）</div>
+            </label>
+            <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+              <input type="checkbox" class="vote-cb mt-1" data-vote="d2_gugu" onchange="saveVotes()" />
+              <div><strong>方案二：汩汩和苑 GUGU GARDEN</strong>（2人2小時 2,500元）<br/><a href="https://maps.app.goo.gl/k1SGSSwLqMsETwwC6?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a></div>
+            </label>
+            <label class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-[#e3d9c6] cursor-pointer">
+              <input type="checkbox" class="vote-cb mt-1" data-vote="d2_chuanli" onchange="saveVotes()" />
+              <div><strong>方案二：川酈溫泉渡假休閒旅館</strong>（2人1小時 1,000元）<br/><a href="https://maps.app.goo.gl/AfXbaAKaMJrHwW4i8?g_st=ic" target="_blank" class="map-link mt-1">📍 地圖</a></div>
+            </label>
+          </div>
+          <p class="text-xs text-[#6f685f]">💤 泡完舒舒服服回民宿睡覺</p>
+        </div>
+      </div>
+
+      <!-- Day 3 Content -->
+      <div id="day-panel-3" class="day-panel hidden space-y-4">
+        <div class="sketch-card p-4 bg-[#fdf1ed]">
+          <p class="font-bold text-sm">😴 睡到自然醒～（11:00 前退房） → 前往東港吃飯（車程 1.5 小時）</p>
+        </div>
+
+        <div class="sketch-card p-4 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge bg-[#e07a5f] text-white">約 12:30</span>
+            <span class="text-xs font-bold text-[#6f685f]">停留約 2 小時</span>
+          </div>
+          <h3 class="font-bold text-base">1. 東港華僑市場（走走逛逛吃吃喝喝）</h3>
+        </div>
+
+        <div class="sketch-card p-4 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge bg-[#e07a5f] text-white">下午</span>
+          </div>
+          <h3 class="font-bold text-base">2. 勝利星村創意生活園區</h3>
+          <a href="https://maps.app.goo.gl/yp25u43bGBGXEwC2A?g_st=ic" target="_blank" class="map-link">📍 https://maps.app.goo.gl/yp25u43bGBGXEwC2A?g_st=ic</a>
+        </div>
+
+        <div class="sketch-card-dashed p-4 space-y-2">
+          <h3 class="font-bold text-base">🍽️ 晚餐：暫無想法</h3>
+          <textarea id="day3-note" oninput="saveNote()" rows="2" placeholder="旅伴許願區：填寫想吃的晚餐或回程順路景點..." class="w-full p-2.5 text-sm rounded-xl border border-[#b7ab98] bg-white"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 共編記帳 -->
+    <section id="tab-expense" class="tab-panel hidden space-y-5">
+      <div class="sketch-card p-5 space-y-4">
+        <h2 class="text-lg font-bold">➕ 新增一筆花費</h2>
+        <form onsubmit="addExpense(event)" class="grid sm:grid-cols-3 gap-3 text-sm">
+          <input type="date" id="exp-date" value="2027-02-07" required class="border-2 border-[#4a453f] rounded-xl px-3 py-2 bg-white" />
+          <input type="text" id="exp-title" placeholder="項目（如：双亭院早午餐）" required class="border-2 border-[#4a453f] rounded-xl px-3 py-2 bg-white" />
+          <select id="exp-cat" class="border-2 border-[#4a453f] rounded-xl px-3 py-2 bg-white">
+            <option>餐飲</option>
+            <option>住宿</option>
+            <option>門票</option>
+            <option>伴手禮</option>
+            <option>交通/油資</option>
+            <option>泡湯</option>
+            <option>其他</option>
+          </select>
+          <input type="number" id="exp-amount" placeholder="金額" min="1" required class="border-2 border-[#4a453f] rounded-xl px-3 py-2 bg-white" />
+          <select id="exp-currency" class="border-2 border-[#4a453f] rounded-xl px-3 py-2 bg-white">
+            <option>TWD</option>
+            <option>USD</option>
+            <option>JPY</option>
+          </select>
+          <input type="text" id="exp-payer" placeholder="誰付款（例：小明）" required class="border-2 border-[#4a453f] rounded-xl px-3 py-2 bg-white" />
+          <button type="submit" class="sm:col-span-3 sketch-btn bg-[#f2cc8f] py-2 font-bold">儲存這筆花費</button>
+        </form>
+      </div>
+
+      <div class="sketch-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold">📒 花費紀錄</h2>
+          <span id="expense-summary" class="text-sm font-bold text-[#e07a5f]">總計：NT$ 0</span>
+        </div>
+        <div id="expense-list" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 行李準備 -->
+    <section id="tab-packing" class="tab-panel hidden space-y-5">
+      <div class="sketch-card p-5 space-y-3">
+        <h2 class="text-lg font-bold">➕ 新增行李項目</h2>
+        <form onsubmit="addPacking(event)" class="flex flex-col sm:flex-row gap-2 text-sm">
+          <select id="pack-cat" class="border-2 border-[#4a453f] rounded-xl px-3 py-2 bg-white">
+            <option>證件金錢</option>
+            <option>泡湯用品</option>
+            <option>衣物配件</option>
+            <option>3C充電</option>
+            <option>其他</option>
+          </select>
+          <input type="text" id="pack-text" placeholder="輸入要帶的東西..." required class="flex-1 border-2 border-[#4a453f] rounded-xl px-3 py-2 bg-white" />
+          <button type="submit" class="sketch-btn bg-[#81b29a] text-white px-5 py-2 font-bold">新增</button>
+        </form>
+      </div>
+
+      <div class="sketch-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold">🧳 旅伴共編行李清單</h2>
+          <span id="packing-progress" class="text-xs font-bold text-[#497560]">0 / 0 已準備</span>
+        </div>
+        <div id="packing-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 打卡景點 -->
+    <section id="tab-checkin" class="tab-panel hidden space-y-5">
+      <div class="sketch-card p-5 bg-[#fff9eb] text-sm">
+        <p>📸 點擊任一張卡片上的 <strong>「上傳照片」</strong> 即可留下回憶（自動壓縮並儲存於瀏覽器，也可透過右上角「匯出共編檔」分享給旅伴）。</p>
+      </div>
+      <div id="checkin-grid" class="grid sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_STATE = {
+      expenses: [],
+      packing: [
+        { id: 1, cat: '證件金錢', text: '身分證、健保卡、駕照', done: false },
+        { id: 2, cat: '證件金錢', text: '現金（小吃、市場、保育區門票）', done: false },
+        { id: 3, cat: '泡湯用品', text: '泳衣、泳帽（四重溪泡湯備用）', done: false },
+        { id: 4, cat: '泡湯用品', text: '換洗衣物、毛巾、防水袋', done: false },
+        { id: 5, cat: '衣物配件', text: '薄外套（海邊＆晚上風大）', done: false },
+        { id: 6, cat: '衣物配件', text: '好走的球鞋、遮陽帽、墨鏡', done: false },
+        { id: 7, cat: '3C充電', text: '手機充電器、行動電源、車充線', done: false }
+      ],
+      votes: {},
+      day3Note: '',
+      checkins: [
+        { id: 'c1', name: '双亭院咖啡餐食甜點', day: 'Day 1', photo: '' },
+        { id: 'c2', name: '多良車站', day: 'Day 1', photo: '' },
+        { id: 'c3', name: '鹿燈下小米甜甜圈', day: 'Day 1', photo: '' },
+        { id: 'c4', name: '招財貓土地公廟', day: 'Day 1', photo: '' },
+        { id: 'c5', name: '富山漁業資源保育區', day: 'Day 1', photo: '' },
+        { id: 'c6', name: '日日民宿', day: 'Day 1', photo: '' },
+        { id: 'c7', name: '壹加壹古早味粉漿蛋餅', day: 'Day 2', photo: '' },
+        { id: 'c8', name: '陳記麻糬', day: 'Day 2', photo: '' },
+        { id: 'c9', name: '恆春老街 / 海生館', day: 'Day 2', photo: '' },
+        { id: 'c10', name: 'Zero+ 旅宿', day: 'Day 2', photo: '' },
+        { id: 'c11', name: '四重溪溫泉季 / 湯屋', day: 'Day 2', photo: '' },
+        { id: 'c12', name: '東港華僑市場', day: 'Day 3', photo: '' },
+        { id: 'c13', name: '勝利星村', day: 'Day 3', photo: '' }
+      ]
+    };
+
+    const STORAGE_KEY = 'taitung_pingtung_1160207_v1';
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+      document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add('tab-active');
+    }
+
+    function switchDay(d) {
+      document.querySelectorAll('.day-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('day-panel-' + d).classList.remove('hidden');
+      document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('tab-active'));
+      document.getElementById('day-btn-' + d).classList.add('tab-active');
+    }
+
+    function saveVotes() {
+      document.querySelectorAll('.vote-cb').forEach(cb => {
+        state.votes[cb.dataset.vote] = cb.checked;
+      });
+      saveState();
+    }
+
+    function saveNote() {
+      state.day3Note = document.getElementById('day3-note').value;
+      saveState();
+    }
+
+    function updateBudgetView() {
+      const fixed = 16695 + 12000 + 300;
+      const hsRadio = document.querySelector('input[name="hotspring_calc"]:checked');
+      const hsExtra = hsRadio ? Number(hsRadio.value) : 0;
+      const loggedTwd = state.expenses
+        .filter(e => e.currency === 'TWD')
+        .reduce((sum, e) => sum + Number(e.amount), 0);
+      const grand = fixed + hsExtra + loggedTwd;
+      document.getElementById('budget-fixed-total').textContent = 'NT$ ' + fixed.toLocaleString();
+      document.getElementById('budget-logged-total').textContent = 'NT$ ' + loggedTwd.toLocaleString();
+      document.getElementById('budget-grand-total').textContent = 'NT$ ' + grand.toLocaleString();
+      document.getElementById('budget-per-person').textContent = '人均 NT$ ' + Math.round(grand / 6).toLocaleString();
+    }
+
+    function renderExpenses() {
+      const list = document.getElementById('expense-list');
+      if (state.expenses.length === 0) {
+        list.innerHTML = '<p class="text-center text-[#8a8275] py-6">目前還沒有新增任何花費喔～</p>';
+      } else {
+        list.innerHTML = state.expenses.map(e => `
+          <div class="flex items-center justify-between bg-[#fbf6ec] border border-[#e3d9c6] rounded-xl px-3 py-2.5">
+            <div>
+              <span class="badge bg-white text-[10px] mr-1">${e.cat}</span>
+              <strong>${e.title}</strong>
+              <p class="text-xs text-[#6f685f] mt-0.5">${e.date} · 由 <strong>${e.payer}</strong> 付款</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-[#e07a5f]">${e.currency} ${Number(e.amount).toLocaleString()}</span>
+              <button onclick="deleteExpense(${e.id})" class="text-xs text-[#8a8275] hover:text-red-600">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      const twdSum = state.expenses.filter(e => e.currency === 'TWD').reduce((s, e) => s + Number(e.amount), 0);
+      document.getElementById('expense-summary').textContent = '總計 (TWD)：NT$ ' + twdSum.toLocaleString();
+      updateBudgetView();
+    }
+
+    function addExpense(ev) {
+      ev.preventDefault();
+      state.expenses.unshift({
+        id: Date.now(),
+        date: document.getElementById('exp-date').value,
+        title: document.getElementById('exp-title').value.trim(),
+        cat: document.getElementById('exp-cat').value,
+        amount: Number(document.getElementById('exp-amount').value),
+        currency: document.getElementById('exp-currency').value,
+        payer: document.getElementById('exp-payer').value.trim()
+      });
+      ev.target.reset();
+      document.getElementById('exp-date').value = '2027-02-07';
+      saveState();
+      renderExpenses();
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      renderExpenses();
+    }
+
+    function renderPacking() {
+      const list = document.getElementById('packing-list');
+      const doneCount = state.packing.filter(p => p.done).length;
+      document.getElementById('packing-progress').textContent = `${doneCount} / ${state.packing.length} 已準備`;
+      list.innerHTML = state.packing.map(p => `
+        <div class="flex items-center justify-between bg-white border border-[#e3d9c6] rounded-xl px-3 py-2">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+            <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePacking(${p.id})" class="w-4 h-4 accent-[#5f9ea0]" />
+            <span class="badge bg-[#f5efe2] text-[10px]">${p.cat}</span>
+            <span class="text-sm ${p.done ? 'line-through text-[#9c9487]' : ''}">${p.text}</span>
+          </label>
+          <button onclick="deletePacking(${p.id})" class="text-xs text-[#8a8275] hover:text-red-600 px-2">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addPacking(ev) {
+      ev.preventDefault();
+      state.packing.push({
+        id: Date.now(),
+        cat: document.getElementById('pack-cat').value,
+        text: document.getElementById('pack-text').value.trim(),
+        done: false
+      });
+      document.getElementById('pack-text').value = '';
+      saveState();
+      renderPacking();
+    }
+
+    function togglePacking(id) {
+      const item = state.packing.find(p => p.id === id);
+      if (item) item.done = !item.done;
+      saveState();
+      renderPacking();
+    }
+
+    function deletePacking(id) {
+      state.packing = state.packing.filter(p => p.id !== id);
+      saveState();
+      renderPacking();
+    }
+
+    function renderCheckins() {
+      const grid = document.getElementById('checkin-grid');
+      grid.innerHTML = state.checkins.map(c => `
+        <div class="sketch-card p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="badge bg-[#f2cc8f] text-[10px]">${c.day}</span>
+            ${c.photo ? `<button onclick="clearPhoto('${c.id}')" class="text-[11px] text-[#8a8275] hover:text-red-600">移除</button>` : ''}
+          </div>
+          <div class="aspect-video rounded-xl overflow-hidden bg-[#f4eee1] border border-dashed border-[#c7bca9] flex items-center justify-center">
+            ${c.photo
+              ? `<img src="${c.photo}" class="w-full h-full object-cover" alt="${c.name}" />`
+              : `<span class="text-xs text-[#9c9487]">尚未上傳照片</span>`}
+          </div>
+          <p class="font-bold text-sm truncate">${c.name}</p>
+          <label class="block text-center sketch-btn bg-white py-1 text-xs font-bold cursor-pointer hover:bg-[#f5efe2]">
+            📷 ${c.photo ? '更換照片' : '上傳照片'}
+            <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, '${c.id}')" />
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function uploadPhoto(ev, id) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const item = state.checkins.find(c => c.id === id);
+          if (item) item.photo = canvas.toDataURL('image/jpeg', 0.72);
+          saveState();
+          renderCheckins();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto(id) {
+      const item = state.checkins.find(c => c.id === id);
+      if (item) item.photo = '';
+      saveState();
+      renderCheckins();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'taitung_pingtung_trip_data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(e.target.result) };
+          saveState();
+          initUI();
+          alert('已成功匯入旅伴共編資料！');
+        } catch (err) {
+          alert('檔案格式不正確，請確認是匯出的 JSON 檔。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function initUI() {
+      document.querySelectorAll('.vote-cb').forEach(cb => {
+        cb.checked = !!state.votes[cb.dataset.vote];
+      });
+      document.getElementById('day3-note').value = state.day3Note || '';
+      renderExpenses();
+      renderPacking();
+      renderCheckins();
+    }
+
+    initUI();
+  </script>
+</body>
+</html>
